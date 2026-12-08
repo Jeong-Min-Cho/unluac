@@ -1,5 +1,8 @@
 package unluac.decompile;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+
 import unluac.Version;
 import unluac.parse.LBoolean;
 import unluac.parse.LNil;
@@ -77,6 +80,7 @@ public class Constant {
         int newlines = 0;
         int unprintable = 0;
         boolean rawstring = d.getConfiguration().rawstring;
+        boolean utf8 = isUtf8(string);
         for(int i = 0; i < string.length(); i++) {
           char c = string.charAt(i);
           if(c == '\n') {
@@ -133,7 +137,10 @@ public class Constant {
                 out.print("\\t");
               } else if(c == 11) {
                 out.print("\\v");
-              } else if(!rawstring || c <= 127) {
+              } else if(utf8 || rawstring) {
+                // Valid UTF-8 stays readable; invalid byte strings keep the \ddd escapes unless --rawstring.
+                out.print((byte) c);
+              } else {
                 String dec = Integer.toString(c);
                 int len = dec.length();
                 out.print("\\");
@@ -141,8 +148,6 @@ public class Constant {
                   out.print("0");
                 }
                 out.print(dec);
-              } else {
-                out.print((byte)c);
               }
             } else if(c == 34) {
               out.print("\\\"");
@@ -160,6 +165,18 @@ public class Constant {
     }
   }
   
+  /**
+   * Whether the string's bytes form valid UTF-8. A string constant is held as one
+   * char per byte, so this checks the byte sequence the chunk actually carries.
+   */
+  private static boolean isUtf8(String s) {
+    byte[] bytes = new byte[s.length()];
+    for(int i = 0; i < bytes.length; i++) {
+      bytes[i] = (byte) s.charAt(i);
+    }
+    return Arrays.equals(bytes, new String(bytes, StandardCharsets.UTF_8).getBytes(StandardCharsets.UTF_8));
+  }
+
   public boolean isNil() {
     return type == Type.NIL;
   }
