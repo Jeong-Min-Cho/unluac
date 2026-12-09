@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.Arrays;
 
 import unluac.Configuration;
 import unluac.Main;
@@ -36,7 +37,17 @@ public class TestSuite {
     }
   }
   
-  private TestResult test(LuaSpec spec, UnluacSpec uspec, String file, Configuration config) {
+  /**
+   * Whether the decompiled source is valid UTF-8 and actually contains non-ASCII
+   * text, i.e. UTF-8 string constants came back as text rather than \ddd escapes.
+   */
+  private static boolean hasUtf8Text(String file) throws IOException {
+    byte[] bytes = Files.readAllBytes(Paths.get(file));
+    String text = new String(bytes, StandardCharsets.UTF_8);
+    return Arrays.equals(bytes, text.getBytes(StandardCharsets.UTF_8)) && !text.codePoints().allMatch(c -> c < 0x80);
+  }
+
+  private TestResult test(LuaSpec spec, UnluacSpec uspec, String file, Configuration config, int flags) {
     try {
       LuaC.compile(spec, file, working_dir + compiled);
     } catch (IOException e) {
@@ -46,6 +57,9 @@ public class TestSuite {
       uspec.run(working_dir + compiled, working_dir + decompiled, config);
       if(!uspec.disassemble) {
         if(config.annotate_source && !new String(Files.readAllBytes(Paths.get(working_dir + decompiled)), StandardCharsets.UTF_8).startsWith("-- Original source: ")) {
+          return TestResult.FAILED;
+        }
+        if((flags & TestFile.EXPECT_UTF8_TEXT) != 0 && !hasUtf8Text(working_dir + decompiled)) {
           return TestResult.FAILED;
         }
         LuaC.compile(spec, working_dir + decompiled, working_dir + recompiled);
@@ -94,7 +108,7 @@ public class TestSuite {
       if(spec.compatible(testfile)) {
         String name = testfile.name;
         Configuration config = configure(testfile, base);
-        TestResult result = test(spec, uspec, path + name + ext, config);
+        TestResult result = test(spec, uspec, path + name + ext, config, testfile.flags);
         report.result(testName(spec, name), result);
         switch(result) {
           case OK:
@@ -130,7 +144,7 @@ public class TestSuite {
       }
       TestResult result;
       if(!compiled) {
-        result = test(spec, uspec, full, config);
+        result = test(spec, uspec, full, config, 0);
       } else {
         result = testc(spec, uspec, full, config);
       }

@@ -6,6 +6,7 @@ public class TestFile {
   
   public static final int RELAXED_SCOPE = 1;
   public static final int ANNOTATE_SOURCE = 2;
+  public static final int EXPECT_UTF8_TEXT = 4;
   
   public final String name;
   public final int version;
