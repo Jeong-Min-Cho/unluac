@@ -17,9 +17,12 @@ public class RunTests {
       new LuaSpec(0x51, 4),
       new LuaSpec(0x52),
       new LuaSpec(0x53),
+      new LuaSpec(0x53, 3),
       new LuaSpec(0x54),
       new LuaSpec(0x54, 8),
+      new LuaSpec(0x54, 4),
       new LuaSpec(0x55),
+      new LuaSpec(0x55, 0),
     }) {
       UnluacSpec uspec = new UnluacSpec();
       System.out.print(spec.id());
