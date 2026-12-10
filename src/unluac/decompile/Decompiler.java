@@ -731,7 +731,7 @@ public class Decompiler {
           arguments[register - A - 1] = r.getExpression(register, line);
         }
         FunctionCall value = new FunctionCall(function, arguments, multiple);
-        if(C == 1 && !(A > 0 && (!r.isLocal(A - 1, line) || r.isNewLocal(A - 1, line)))) {
+        if(C == 1 && !(A > 0 && (!r.isLocal(A - 1, line) || r.isNewLocal(A - 1, line) || isForLoopStart(r, A - 1, line)))) {
           operations.add(new CallOperation(line, value));
         } else {
           if(C == 1) C = 2;
@@ -1278,6 +1278,12 @@ public class Decompiler {
       default:
         throw new IllegalStateException();
     }
+  }
+  
+  // A generic for's internal variables begin on its explist's last line, where a no-result call is an excess value.
+  private static boolean isForLoopStart(Registers r, int register, int line) {
+    Declaration decl = r.getDeclaration(register, line);
+    return decl != null && decl.forLoop && decl.begin == line;
   }
   
   public int getRegister(int line) {
