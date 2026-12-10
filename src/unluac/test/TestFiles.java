@@ -187,6 +187,7 @@ public class TestFiles {
     new TestFile("loop02"),
     new TestFile("loop03"),
     new TestFile("loop04"),
+    new TestFile("loop05"),
     new TestFile("method01"),
     new TestFile("method02"),
     new TestFile("inlinefunction01"),
