@@ -188,6 +188,7 @@ public class TestFiles {
     new TestFile("loop03"),
     new TestFile("loop04"),
     new TestFile("loop05"),
+    new TestFile("loop06"),
     new TestFile("method01"),
     new TestFile("method02"),
     new TestFile("inlinefunction01"),
@@ -291,6 +292,7 @@ public class TestFiles {
     new TestFile("53_expression02"),
     new TestFile("53_utf8string01", TestFile.DEFAULT_VERSION, TestFile.EXPECT_UTF8_TEXT),
     new TestFile("54_tbc01"),
+    new TestFile("54_tfor01"),
     new TestFile("55_namedvararg01"),
     new TestFile("55_shift01"),
   };
