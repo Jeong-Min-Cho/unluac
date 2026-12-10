@@ -164,7 +164,7 @@ Some games patch xLua further, typically changing the signature and swapping the
 
 ## Running the tests
 
-The suite in `src/unluac/test` compiles each file in `test/src` with a reference `luac`, decompiles it, recompiles the output, and checks that the bytecode matches. It looks for `luac50`, `luac51`, `luac514`, `luac52`, `luac53`, `luac54`, `luac548` and `luac55` on `PATH`. On Linux, `bash tools/build-luac.sh` downloads the official Lua sources, checks their SHA-256 sums, and installs those binaries into `~/.local/bin`.
+The suite in `src/unluac/test` compiles each file in `test/src` with a reference `luac`, decompiles it, recompiles the output, and checks that the bytecode matches. It looks for `luac50`, `luac51`, `luac514`, `luac52`, `luac53`, `luac533`, `luac54`, `luac548`, `luac544`, `luac55` and `luac550` on `PATH`. On Linux, `bash tools/build-luac.sh` downloads the official Lua sources, checks their SHA-256 sums, and installs those binaries into `~/.local/bin`.
 
 ```bash
 rm -rf build/classes && mkdir -p build/classes \

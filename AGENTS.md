@@ -9,7 +9,7 @@
 
 ## Running tests
 
-- Reference compilers: the harness runs `luac50`, `luac51`, `luac514`, `luac52`, `luac53`, `luac54`, `luac548` and `luac55` from `PATH` (`luac55.exe` etc. on Windows; `-Dluac55=C:\path\luac` overrides one, and `.exe` is appended automatically on Windows, so leave it off). A missing compiler makes its tests *skip*, not fail, and an all-skipped run still exits 0, so check the summary line.
+- Reference compilers: the harness runs `luac50`, `luac51`, `luac514`, `luac52`, `luac53`, `luac533`, `luac54`, `luac548`, `luac544`, `luac55` and `luac550` from `PATH` (`luac55.exe` etc. on Windows; `-Dluac55=C:\path\luac` overrides one, and `.exe` is appended automatically on Windows, so leave it off). A missing compiler makes its tests *skip*, not fail, and an all-skipped run still exits 0, so check the summary line.
   - Linux: `bash tools/build-luac.sh` downloads the official tarballs into `~/.cache/unluac-lua`, verifies their SHA-256 sums, and installs the binaries into `~/.local/bin`. Idempotent; pass names to build a subset, `FORCE=1` to rebuild. Needs `build-essential`, `curl` and `libreadline-dev`.
   - Windows: no build script yet; put your own `luacXX.exe` builds on `PATH`, or run the suite from WSL.
 - Full suite, from the repository root (uses `./test/src` and `./test/working`):
