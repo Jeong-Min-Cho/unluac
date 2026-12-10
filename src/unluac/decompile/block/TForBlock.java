@@ -21,6 +21,8 @@ public class TForBlock extends ContainerBlock {
   protected final int internalRegisterLast;
   // Last register holding a loop value; in 5.0 and 5.5 it is an explicit variable's.
   protected final int valueRegisterLast;
+  private int explistRegisterLast = -1;
+  private boolean hasExcess;
   
   protected final int explicitRegisterFirst;
   protected final int explicitRegisterLast;
@@ -127,6 +129,11 @@ public class TForBlock extends ContainerBlock {
     this.innerScopeEnd = innerScopeEnd;
   }
 
+  // Values past valueRegisterLast are excess: evaluated, then discarded by the loop.
+  public void setExplistRegisterLast(int register) {
+    explistRegisterLast = register;
+  }
+  
   public List<Target> getTargets(Registers r) {
     ArrayList<Target> targets = new ArrayList<Target>(explicitRegisterLast - explicitRegisterFirst + 1);
     for(int register = explicitRegisterFirst; register <= explicitRegisterLast; register++) {
@@ -148,10 +155,20 @@ public class TForBlock extends ContainerBlock {
   public void resolve(Registers r) {
     List<Target> targets = getTargets(r);
     ArrayList<Expression> values = new ArrayList<Expression>(3);
+    boolean multiple = false;
     for(int register = internalRegisterFirst; register <= valueRegisterLast; register++) {
       Expression value = r.getValue(register, begin - 1);
       values.add(value);
-      if(value.isMultiple()) break;
+      if(value.isMultiple()) {
+        multiple = true;
+        break;
+      }
+    }
+    hasExcess = !multiple && explistRegisterLast > valueRegisterLast;
+    if(hasExcess) {
+      for(int register = valueRegisterLast + 1; register <= explistRegisterLast; register++) {
+        values.add(r.getValue(register, begin - 1));
+      }
     }
     
     this.targets = targets.toArray(new Target[targets.size()]);
@@ -205,7 +222,7 @@ public class TForBlock extends ContainerBlock {
     out.print(" in ");
     // Trailing nils are filled in by the compiler anyway.
     int count = values.length;
-    while(count > 1 && values[count - 1].isNil() && values[count - 1].getConstantIndex() == -1) {
+    while(!hasExcess && count > 1 && values[count - 1].isNil() && values[count - 1].getConstantIndex() == -1) {
       count--;
     }
     Expression.printSequence(d, out, Arrays.asList(values).subList(0, count), false, count < values.length);

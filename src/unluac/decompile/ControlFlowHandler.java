@@ -506,6 +506,7 @@ public class ControlFlowHandler {
           }
           
           TForBlock block = TForBlock.make51(state.function, line + 1, target + 2, A, C, forvarClose, innerClose);
+          block.setExplistRegisterLast(explist_register_last(state, line - 1));
           block.handleVariableDeclarations(r);
           blocks.add(block);
         } else if(code.op(target) == forTarget && !loop[target]) {
@@ -580,6 +581,7 @@ public class ControlFlowHandler {
           }
           
           TForBlock block = TForBlock.make50(state.function, line + 1, target + 2, A, C + 1, innerClose);
+          block.setExplistRegisterLast(explist_register_last(state, line - 1));
           block.handleVariableDeclarations(r);
           blocks.add(block);
           remove_branch(state, state.branches[target + 1]);
@@ -621,6 +623,7 @@ public class ControlFlowHandler {
             forvarClose, closeIsInScope,
             controlCount
           );
+          block.setExplistRegisterLast(explist_register_last(state, line - 1));
           block.handleVariableDeclarations(r);
           blocks.add(block);
           break;
@@ -629,6 +632,24 @@ public class ControlFlowHandler {
           break;
       }
     }
+  }
+  
+  // Highest register written by the instruction that ends a generic for's explist, or -1.
+  private static int explist_register_last(State state, int line) {
+    Code code = state.code;
+    while(line >= 1) {
+      Op op = code.op(line);
+      if(op == Op.MMBIN || op == Op.MMBINI || op == Op.MMBINK || op == Op.EXTRAARG || op == Op.EXTRABYTE || code.isUpvalueDeclaration(line)) {
+        line--;
+        continue;
+      }
+      switch(op) {
+        case LOADNIL: return code.B(line);
+        case LOADNIL52: return code.A(line) + code.B(line);
+        default: return code.register(line);
+      }
+    }
+    return -1;
   }
   
   private static void unredirect(State state, int begin, int end, int line, int target) {
