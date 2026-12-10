@@ -1,6 +1,7 @@
 package unluac.decompile.block;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import unluac.Version.CloseSemantics;
@@ -18,6 +19,8 @@ public class TForBlock extends ContainerBlock {
 
   protected final int internalRegisterFirst;
   protected final int internalRegisterLast;
+  // Last register holding a loop value; in 5.0 and 5.5 it is an explicit variable's.
+  protected final int valueRegisterLast;
   
   protected final int explicitRegisterFirst;
   protected final int explicitRegisterLast;
@@ -44,7 +47,7 @@ public class TForBlock extends ContainerBlock {
       register, register + 1, register + 2, register + 1 + length,
       begin - 1, end - 1,
       begin - 1, end - 1,
-      innerScopeEnd
+      innerScopeEnd, register + 1 + length
     );
   }
   
@@ -70,7 +73,7 @@ public class TForBlock extends ContainerBlock {
       register, register + 2, register + 3, register + 2 + length,
       begin - 2, end - 1,
       begin - 1, explicitScopeEnd,
-      innerScopeEnd
+      innerScopeEnd, register + 2
     );
   }
   
@@ -99,7 +102,7 @@ public class TForBlock extends ContainerBlock {
       register + controlCount, register + controlCount + length - 1,
       begin - 2, internalScopeEnd,
       begin - 1, explicitScopeEnd,
-      innerScopeEnd
+      innerScopeEnd, register + 3
     );
   }
   
@@ -109,11 +112,12 @@ public class TForBlock extends ContainerBlock {
     int explicitRegisterFirst, int explicitRegisterLast,
     int internalScopeBegin, int internalScopeEnd,
     int explicitScopeBegin, int explicitScopeEnd,
-    int innerScopeEnd
+    int innerScopeEnd, int valueRegisterLast
   ) {
     super(function, begin, end, closeType, closeLine, -1);
     this.internalRegisterFirst = internalRegisterFirst;
     this.internalRegisterLast = internalRegisterLast;
+    this.valueRegisterLast = valueRegisterLast;
     this.explicitRegisterFirst = explicitRegisterFirst;
     this.explicitRegisterLast = explicitRegisterLast;
     this.internalScopeBegin = internalScopeBegin;
@@ -144,7 +148,7 @@ public class TForBlock extends ContainerBlock {
   public void resolve(Registers r) {
     List<Target> targets = getTargets(r);
     ArrayList<Expression> values = new ArrayList<Expression>(3);
-    for(int register = internalRegisterFirst; register <= internalRegisterLast; register++) {
+    for(int register = internalRegisterFirst; register <= valueRegisterLast; register++) {
       Expression value = r.getValue(register, begin - 1);
       values.add(value);
       if(value.isMultiple()) break;
@@ -199,11 +203,12 @@ public class TForBlock extends ContainerBlock {
       targets[i].print(d, out, false);
     }
     out.print(" in ");
-    values[0].print(d, out);
-    for(int i = 1; i < values.length; i++) {
-      out.print(", ");
-      values[i].print(d, out);
+    // Trailing nils are filled in by the compiler anyway.
+    int count = values.length;
+    while(count > 1 && values[count - 1].isNil() && values[count - 1].getConstantIndex() == -1) {
+      count--;
     }
+    Expression.printSequence(d, out, Arrays.asList(values).subList(0, count), false, count < values.length);
     out.print(" do");
     out.println();
     out.indent();
